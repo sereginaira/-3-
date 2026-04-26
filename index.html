@@ -1,0 +1,673 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+  <title>English Quest: Мир английского A0 | Итоговый квест Spotlight 3</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      user-select: none; /* prevents accidental drag on buttons, keeps clean */
+    }
+
+    body {
+      background: linear-gradient(145deg, #1e5a7d 0%, #0e3b52 100%);
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      font-family: 'Segoe UI', 'Poppins', 'Comic Neue', 'Nunito', system-ui, -apple-system, sans-serif;
+      padding: 1.5rem;
+    }
+
+    /* main game container */
+    .quest-container {
+      max-width: 800px;
+      width: 100%;
+      background: #fffef7;
+      border-radius: 72px 72px 64px 64px;
+      box-shadow: 0 25px 45px rgba(0, 0, 0, 0.3), inset 0 1px 2px rgba(255,255,255,0.6);
+      overflow: hidden;
+      transition: all 0.2s;
+    }
+
+    /* header with treasure vibe */
+    .game-header {
+      background: #ffcf4a;
+      padding: 1rem 1.8rem;
+      text-align: center;
+      border-bottom: 5px solid #d48f2b;
+      position: relative;
+    }
+
+    .game-header h1 {
+      font-size: 1.9rem;
+      letter-spacing: -0.5px;
+      color: #2d2b1f;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .game-header h1 span {
+      background: #2e5c3e;
+      color: #ffeaac;
+      font-size: 1.2rem;
+      padding: 0.2rem 0.8rem;
+      border-radius: 60px;
+    }
+
+    .sub {
+      font-size: 0.9rem;
+      background: #f7e5b5;
+      display: inline-block;
+      padding: 0.2rem 1.2rem;
+      border-radius: 40px;
+      margin-top: 6px;
+      color: #754e1f;
+    }
+
+    /* stats bar */
+    .stats-row {
+      display: flex;
+      justify-content: space-between;
+      background: #2e4a62;
+      padding: 0.7rem 2rem;
+      color: #f9eec1;
+      font-weight: bold;
+      font-size: 1.2rem;
+    }
+
+    .score-box, .q-counter {
+      background: #1f2f3c;
+      padding: 0.3rem 1rem;
+      border-radius: 3rem;
+      box-shadow: inset 0 1px 2px rgba(0,0,0,0.2), 0 2px 4px rgba(0,0,0,0.2);
+    }
+
+    .progress-area {
+      padding: 0.8rem 2rem 0rem 2rem;
+      background: #f0ede3;
+    }
+
+    .progress-bar-bg {
+      background: #cdc9b4;
+      border-radius: 30px;
+      height: 14px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      background: #3bb08f;
+      width: 0%;
+      height: 100%;
+      border-radius: 30px;
+      transition: width 0.25s ease;
+      box-shadow: inset 0 1px 1px #7fdcbe;
+    }
+
+    /* question card */
+    .question-card {
+      padding: 1.8rem 2rem 1rem 2rem;
+    }
+
+    .question-emoji {
+      font-size: 3.5rem;
+      text-align: center;
+      background: #fef3db;
+      border-radius: 60px;
+      padding: 0.3rem;
+      margin-bottom: 1rem;
+      width: fit-content;
+      margin-left: auto;
+      margin-right: auto;
+    }
+
+    .question-text {
+      font-size: 1.8rem;
+      font-weight: 700;
+      color: #1f3b46;
+      text-align: center;
+      background: #eef4fa;
+      padding: 1rem;
+      border-radius: 48px;
+      margin-bottom: 1.8rem;
+      line-height: 1.3;
+      box-shadow: inset 0 1px 4px #0001, 0 3px 6px rgba(0,0,0,0.05);
+    }
+
+    /* options grid */
+    .options-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 1rem;
+      margin: 1.5rem 0;
+    }
+
+    .opt-btn {
+      background: #f5f3e8;
+      border: 3px solid #cdc3a0;
+      border-radius: 60px;
+      padding: 0.9rem 0.5rem;
+      font-size: 1.2rem;
+      font-weight: 600;
+      font-family: inherit;
+      color: #1e3b42;
+      cursor: pointer;
+      transition: 0.1s linear;
+      text-align: center;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      box-shadow: 0 3px 0 #b7aa82;
+    }
+
+    .opt-btn:hover:not(:disabled) {
+      background: #fff2da;
+      transform: scale(0.98);
+      border-color: #ffb347;
+    }
+
+    .opt-btn.correct-highlight {
+      background: #b0e8b0;
+      border-color: #1f7a3b;
+      box-shadow: 0 0 0 2px #c6ffb3;
+    }
+
+    .opt-btn.wrong-highlight {
+      background: #ffc2b3;
+      border-color: #c73d2f;
+      text-decoration: line-through;
+    }
+
+    .opt-btn:disabled {
+      opacity: 0.9;
+      cursor: default;
+      filter: grayscale(0.05);
+    }
+
+    /* feedback area */
+    .feedback {
+      background: #e8dfce;
+      border-radius: 48px;
+      padding: 1rem 1.2rem;
+      margin: 1rem 0 0.8rem;
+      text-align: center;
+      font-size: 1rem;
+      font-weight: 500;
+      color: #2e3d2f;
+      border-left: 8px solid #f7b32b;
+    }
+
+    .next-btn {
+      background: #ff914d;
+      border: none;
+      font-size: 1.4rem;
+      font-weight: bold;
+      padding: 0.8rem 1.8rem;
+      border-radius: 60px;
+      color: white;
+      width: 100%;
+      cursor: pointer;
+      font-family: inherit;
+      transition: 0.1s;
+      margin-top: 0.3rem;
+      margin-bottom: 1.2rem;
+      box-shadow: 0 5px 0 #aa5a2a;
+    }
+
+    .next-btn:active {
+      transform: translateY(2px);
+      box-shadow: 0 2px 0 #aa5a2a;
+    }
+
+    .next-btn:disabled {
+      background: #bcbcaf;
+      box-shadow: none;
+      transform: none;
+      cursor: not-allowed;
+    }
+
+    .restart-btn {
+      background: #4a6e7c;
+      border: none;
+      font-size: 1rem;
+      padding: 0.5rem 1.2rem;
+      border-radius: 40px;
+      color: white;
+      margin: 0.5rem auto 1.5rem auto;
+      display: block;
+      cursor: pointer;
+      transition: 0.1s;
+      font-weight: bold;
+    }
+
+    footer {
+      text-align: center;
+      font-size: 0.7rem;
+      padding: 0.8rem;
+      background: #f1ede1;
+      color: #715e3a;
+    }
+
+    @media (max-width: 550px) {
+      .quest-container {
+        border-radius: 40px;
+      }
+      .question-text {
+        font-size: 1.3rem;
+      }
+      .options-grid {
+        grid-template-columns: 1fr;
+      }
+      .stats-row {
+        font-size: 1rem;
+        padding: 0.5rem 1rem;
+      }
+    }
+  </style>
+</head>
+<body>
+<div class="quest-container" id="gameRoot">
+  <div class="game-header">
+    <h1>
+      🗺️ ENGLISH QUEST
+      <span>ТРОФЕЙ A0</span>
+    </h1>
+    <div class="sub">⭐ Итоговый квест | Spotlight 3 ⭐</div>
+  </div>
+  <div class="stats-row">
+    <div class="score-box">🏆 Счёт: <span id="scoreValue">0</span></div>
+    <div class="q-counter">📖 Вопрос: <span id="currentQNumber">1</span> / <span id="totalQ">0</span></div>
+  </div>
+  <div class="progress-area">
+    <div class="progress-bar-bg"><div class="progress-fill" id="progressFill"></div></div>
+  </div>
+  <div id="dynamicContent">
+    <!-- question card injected via js -->
+  </div>
+  <footer>✨ Темы: приветствия, семья, еда, игрушки, животные, время, грамматика и квест-награда ✨</footer>
+</div>
+
+<script>
+  // ----------  ВОПРОСЫ - ИТОГОВЫЙ КВЕСТ ВСЕ ТЕМЫ SPOTLIGHT 3 (A0) ----------
+  // Охватывает Starter Unit, Modules 1–8: приветствия, цвета, погода, школа, семья, еда, игрушки, дом,  
+  // прилагательные, части тела, can, have got, present simple/continuous, past simple (правильные/неправильные), 
+  // предлоги, there is/are, was/were, притяжательные, объектные местоимения, исчисл/неисчисл и т.д.
+  const QUESTIONS = [
+    { // 1 Starter & colors
+      text: "Как сказать «Доброе утро» по-английски?",
+      options: ["Good night", "Good morning", "Hello evening", "Good bye"],
+      correct: "Good morning",
+      explanation: "🟡 Good morning — утреннее приветствие. Отлично для старта!"
+    },
+    { // 2 Colors & Weather
+      text: "Какого цвета трава? (grass) 🌱",
+      options: ["Red", "Yellow", "Green", "Blue"],
+      correct: "Green",
+      explanation: "✅ Трава зелёная — green! Молодец!"
+    },
+    { // 3 Weather
+      text: "🌧️ It's raining. You need ...",
+      options: ["an umbrella", "a hat", "sunglasses", "scarf"],
+      correct: "an umbrella",
+      explanation: "☔ Когда дождь, нужен зонтик — umbrella."
+    },
+    { // 4 School supplies + numbers 11-20
+      text: "✏️ Что это? (Школьная принадлежность, чтобы писать)",
+      options: ["Ruler", "Pencil", "Eraser", "Book"],
+      correct: "Pencil",
+      explanation: "Карандаш — pencil. Correct!"
+    },
+    { // 5 Numbers 11-20
+      text: "Выбери число FOURTEEN ➕",
+      options: ["12", "13", "14", "15"],
+      correct: "14",
+      explanation: "Fourteen = 14. Great counting!"
+    },
+    { // 6 to be, pronouns
+      text: "She ____ a doctor. (вставь глагол to be)",
+      options: ["am", "are", "is", "be"],
+      correct: "is",
+      explanation: "She is a doctor. ✅ (личное местоимение she + is)"
+    },
+    { // 7 Family: possessive adjectives
+      text: "This is my mother. _____ name is Anna.",
+      options: ["His", "Her", "My", "Your"],
+      correct: "Her",
+      explanation: "Притяжательное местоимение her (её) для мамы."
+    },
+    { // 8 Object pronouns (new version)
+      text: "Please give the book to ____ (I).",
+      options: ["me", "my", "I", "mine"],
+      correct: "me",
+      explanation: "Объектное местоимение me = мне / меня."
+    },
+    { // 9 Plural exceptions (children)
+      text: "One child – two ______.",
+      options: ["childs", "children", "childes", "child"],
+      correct: "children",
+      explanation: "Исключение: child → children. Множественное число!"
+    },
+    { // 10 was/were
+      text: "My cat _____ on the sofa yesterday.",
+      options: ["were", "was", "is", "are"],
+      correct: "was",
+      explanation: "Прошедшее время was (ед.ч.) для I/he/she/it."
+    },
+    { // 11 Food + some/any
+      text: "I'm hungry. I want _____ sandwiches.",
+      options: ["any", "a", "some", "an"],
+      correct: "some",
+      explanation: "some в утверждении (несколько бутербродов)."
+    },
+    { // 12 like (Present Simple)
+      text: "She _______ ice cream. She loves it!",
+      options: ["like", "likes", "don't like", "doesn't likes"],
+      correct: "likes",
+      explanation: "She likes — 3 лицо, ед.ч. +s"
+    },
+    { // 13 Possessive 's
+      text: "This is the toy of the boy. = It's the _____ toy.",
+      options: ["boys'", "boy's", "boys", "boy is"],
+      correct: "boy's",
+      explanation: "Притяжательный падеж: мальчика → boy's"
+    },
+    { // 14 this/that/these/those
+      text: "Look at those birds high in the sky! (далеко, много) → _____ birds are beautiful.",
+      options: ["These", "This", "Those", "That"],
+      correct: "Those",
+      explanation: "Those для множественного числа, далеко."
+    },
+    { // 15 Past Simple (regular)
+      text: "Yesterday I _____ (watch) a funny film.",
+      options: ["watch", "watched", "watching", "watches"],
+      correct: "watched",
+      explanation: "Правильный глагол: watch → watched (прошедшее)"
+    },
+    { // 16 Irregular Past (went)
+      text: "Last summer we _____ (go) to the zoo.",
+      options: ["goed", "went", "gone", "go"],
+      correct: "went",
+      explanation: "Неправильный глагол go → went! Молодец."
+    },
+    { // 17 have got
+      text: "My sister _____ got long blonde hair.",
+      options: ["have", "has", "is", "are"],
+      correct: "has",
+      explanation: "He/She/It has got ✅"
+    },
+    { // 18 can (ability)
+      text: "Birds _____ fly, but fish _____ fly.",
+      options: ["can / can't", "can / can", "can't / can", "can't / can't"],
+      correct: "can / can't",
+      explanation: "Птицы умеют летать (can), рыбы не умеют (can't). Верно!"
+    },
+    { // 19 prepositions of place
+      text: "The cat is hiding _____ the bed (под кроватью).",
+      options: ["on", "in", "under", "next to"],
+      correct: "under",
+      explanation: "under = под. Кот под кроватью. 🐱"
+    },
+    { // 20 there is / there are
+      text: "There _____ five apples on the table.",
+      options: ["is", "am", "are", "be"],
+      correct: "are",
+      explanation: "Множественное число (five apples) → there are"
+    },
+    { // 21 Present Continuous
+      text: "Listen! The children _____ (sing) a song now.",
+      options: ["sing", "are singing", "is singing", "sings"],
+      correct: "are singing",
+      explanation: "Present Continuous: are singing (действие сейчас)"
+    },
+    { // 22 Present Simple (daily routine)
+      text: "He always _____ (brush) his teeth in the morning.",
+      options: ["brush", "brushs", "brushes", "brushing"],
+      correct: "brushes",
+      explanation: "He/She/It + -es (brush → brushes)"
+    },
+    { // 23 Days of week & time prepositions
+      text: "We have English class _____ Monday morning.",
+      options: ["in", "on", "at", "by"],
+      correct: "on",
+      explanation: "Предлог on с днями недели: on Monday."
+    },
+    { // 24 Time o'clock
+      text: "🕓 What time is it? (4:00)",
+      options: ["four o'clock", "fourteen o'clock", "hour four", "four hours"],
+      correct: "four o'clock",
+      explanation: "Время ровно: 4:00 = four o'clock."
+    },
+    { // 25 body parts & adjectives combined
+      text: "You smell flowers with your...",
+      options: ["ears", "nose", "eyes", "mouth"],
+      correct: "nose",
+      explanation: "Нос — nose. Обоняние!"
+    },
+    { // 26 there was / there were
+      text: "Last night there _____ many stars in the sky.",
+      options: ["was", "were", "is", "are"],
+      correct: "were",
+      explanation: "Множественное число stars + прошедшее → there were"
+    },
+    { // 27 some/any negative
+      text: "I don't have _____ oranges in the fridge.",
+      options: ["some", "any", "a", "an"],
+      correct: "any",
+      explanation: "В отрицаниях и вопросах: any (никаких)"
+    },
+    { // 28 Action verbs Hobbies (present continuous and can)
+      text: "My brother is good at drawing. He _____ a beautiful picture now.",
+      options: ["draw", "draws", "is drawing", "drew"],
+      correct: "is drawing",
+      explanation: "Сейчас он рисует — Present Continuous! 🎨"
+    },
+    { // 29 Rooms and furniture + prepositions
+      text: "The sofa and TV are in the _____.",
+      options: ["bathroom", "living room", "kitchen", "garden"],
+      correct: "living room",
+      explanation: "Гостиная — living room. Мебель там."
+    },
+    { // 30 Animals + plural
+      text: "What are these animals? 🐁🐁 (two mice) → One mouse, two...",
+      options: ["mouses", "mice", "mouse", "mices"],
+      correct: "mice",
+      explanation: "Исключение: mouse → mice. Фантастика!"
+    }
+  ];
+
+  // Настройки квеста
+  let currentIndex = 0;
+  let userScore = 0;
+  let answered = false;     // отвечен ли текущий вопрос
+  let totalQuestions = QUESTIONS.length;
+
+  // DOM elements
+  let dynamicDiv = document.getElementById("dynamicContent");
+  let scoreSpan = document.getElementById("scoreValue");
+  let currentQSpan = document.getElementById("currentQNumber");
+  let totalQSpan = document.getElementById("totalQ");
+  let progressFill = document.getElementById("progressFill");
+
+  function updateStatsUI() {
+    scoreSpan.innerText = userScore;
+    currentQSpan.innerText = currentIndex + 1;
+    totalQSpan.innerText = totalQuestions;
+    let percent = ((currentIndex) / totalQuestions) * 100;
+    // но если ответили на вопрос после нажатия next, используем индекс уже отвеченных? Покажем прогресс по завершенным вопросам
+    // динамический прогресс: количество отвеченных вопросов = currentIndex (если мы уже ответили и перешли?) 
+    // Будем использовать количество отвеченных ВОПРОСОВ (то есть сколько вопросов завершено)
+    let answeredCount = currentIndex; // после загрузки следующего вопроса currentIndex увеличивается. Но нужно точнее.
+    // Но в рендере на старте currentIndex=0, после ответа и нажатия next увеличивается. Лучше вычислять прогресс = (currentIndex) / total
+    // Но после завершения последнего вопроса показываем 100% когда показываем результат.
+    let progPercent = (currentIndex / totalQuestions) * 100;
+    if (currentIndex === totalQuestions && answered && !document.querySelector(".next-btn:disabled") ) progPercent = 100;
+    if(progPercent > 100) progPercent = 100;
+    progressFill.style.width = `${progPercent}%`;
+  }
+
+  // отрисовка текущего вопроса
+  function renderCurrentQuestion() {
+    if (currentIndex >= totalQuestions) {
+      // ФИНАЛ
+      showFinalScreen();
+      return;
+    }
+    answered = false;
+    const q = QUESTIONS[currentIndex];
+    // строим HTML
+    let qEmoji = getEmojiForQuestion(currentIndex);
+    let html = `
+      <div class="question-card">
+        <div class="question-emoji">${qEmoji}</div>
+        <div class="question-text">${q.text}</div>
+        <div class="options-grid" id="optionsGrid">
+    `;
+    q.options.forEach((opt, idx) => {
+      html += `<button class="opt-btn" data-opt-value="${escapeHtml(opt)}">${opt}</button>`;
+    });
+    html += `
+        </div>
+        <div class="feedback" id="feedbackMsg">✨ Выбери правильный вариант! ✨</div>
+        <button class="next-btn" id="nextBtn" disabled>➡ ДАЛЕЕ</button>
+      </div>
+    `;
+    dynamicDiv.innerHTML = html;
+    // добавить слушатели на кнопки опций
+    const optBtns = document.querySelectorAll('.opt-btn');
+    const nextBtn = document.getElementById('nextBtn');
+    optBtns.forEach(btn => {
+      btn.addEventListener('click', (e) => handleAnswer(btn, q.correct, q.explanation));
+    });
+    nextBtn.addEventListener('click', () => {
+      if (answered) {
+        // переход к следующему вопросу
+        currentIndex++;
+        updateStatsUI();
+        if (currentIndex < totalQuestions) {
+          renderCurrentQuestion();
+        } else {
+          renderCurrentQuestion(); // перерисовка для финала
+          updateStatsUI();
+        }
+      }
+    });
+    updateStatsUI();
+  }
+
+  function handleAnswer(btn, correctAnswer, explanationText) {
+    if (answered) return; // уже ответил
+    const selected = btn.getAttribute('data-opt-value');
+    const allBtns = document.querySelectorAll('.opt-btn');
+    const feedbackDiv = document.getElementById('feedbackMsg');
+    let isCorrect = (selected === correctAnswer);
+    
+    if (isCorrect) {
+      userScore++;
+      scoreSpan.innerText = userScore;
+      feedbackDiv.innerHTML = `🎉 ПРАВИЛЬНО! 🎉 ${explanationText}`;
+      feedbackDiv.style.background = "#c8e6d9";
+      // подсветить зелёным
+      btn.classList.add('correct-highlight');
+    } else {
+      feedbackDiv.innerHTML = `❌ НЕПРАВИЛЬНО ❌<br> Правильный ответ: ${correctAnswer}. ${explanationText}`;
+      feedbackDiv.style.background = "#ffe0cc";
+      btn.classList.add('wrong-highlight');
+      // показать также правильную кнопку зеленым
+      allBtns.forEach(button => {
+        if (button.getAttribute('data-opt-value') === correctAnswer) {
+          button.classList.add('correct-highlight');
+        }
+      });
+    }
+    answered = true;
+    // отключаем все кнопки выбора
+    allBtns.forEach(button => {
+      button.disabled = true;
+      if (button.getAttribute('data-opt-value') === correctAnswer && !isCorrect) {
+        // дополнительная визуализация
+      }
+    });
+    // активируем кнопку ДАЛЕЕ
+    const nextBtn = document.getElementById('nextBtn');
+    if (nextBtn) nextBtn.disabled = false;
+    updateStatsUI(); // обновление счета и прогресса -> отвеченный вопрос добавлен, но до next не увеличили индекс - прогресс остался визуально, но это нормально.
+    // прогресс будем менять когда перейдем.
+  }
+
+  function showFinalScreen() {
+    let percent = Math.round((userScore / totalQuestions) * 100);
+    let medal = "";
+    if (percent === 100) medal = "🏆✨ ИДЕАЛЬНО! ТЫ ГЕНИЙ АНГЛИЙСКОГО! ✨🏆";
+    else if (percent >= 80) medal = "🎖️ ОТЛИЧНО! Ты получил золотой кубок! 🎖️";
+    else if (percent >= 60) medal = "📘 ХОРОШО! Продолжай практиковаться, ты близок к сокровищу!";
+    else medal = "🌟 Ты прошёл квест! Повтори темы и попробуй ещё раз! 🌟";
+    
+    let congratsMsg = `
+      <div class="question-card" style="text-align:center;">
+        <div class="question-emoji">🎁📜🏆</div>
+        <div class="question-text" style="background:#ffe3b5;">
+          🎉 КВЕСТ ЗАВЕРШЁН! 🎉<br>
+          Твой результат: ${userScore} / ${totalQuestions}<br>
+          (${percent}%)<br>
+          ${medal}
+        </div>
+        <div style="font-size:1.2rem; margin:1rem; background: #ffefcf; padding:1rem; border-radius: 48px;">
+          🌟 Ты повторил всё: приветствия, семью, еду, игрушки, животных, грамматику, времена и даже past simple! 🌟
+        </div>
+        <button class="restart-btn" id="restartGameBtn">🔄 ПРОЙТИ КВЕСТ СНОВА 🔄</button>
+      </div>
+    `;
+    dynamicDiv.innerHTML = congratsMsg;
+    const restartBtn = document.getElementById('restartGameBtn');
+    if (restartBtn) restartBtn.addEventListener('click', () => restartGame());
+    // обновить прогресс-бар на 100%
+    progressFill.style.width = "100%";
+    // прячем кнопку next? неважно
+    const stats = document.querySelector('.stats-row');
+    // счет уже показывает финал
+  }
+
+  function restartGame() {
+    currentIndex = 0;
+    userScore = 0;
+    answered = false;
+    scoreSpan.innerText = "0";
+    updateStatsUI();
+    renderCurrentQuestion();
+  }
+
+  // небольшая утилита для экранирования
+  function escapeHtml(str) {
+    return str.replace(/[&<>]/g, function(m) {
+      if (m === '&') return '&amp;';
+      if (m === '<') return '&lt;';
+      if (m === '>') return '&gt;';
+      return m;
+    });
+  }
+
+  function getEmojiForQuestion(index) {
+    // динамические эмодзи для каждого вопроса, но весело
+    const emojis = ["👋🌈", "🎨🌿", "☔🐸", "✏️📚", "🔢🧸", "👩‍⚕️📖", "👪💖", "🎁📘", "🧒👧", "🐱🛋️", "🍕🧀", "🍦😋", "🧸🔑", "🔭🕊️", "📺🎬", "🦁🌍", "💇‍♀️🧸", "🐦🐟", "🐈🛏️", "🍎🍏", "🎤🎶", "🪥🦷", "📅⏰", "⏲️🕓", "👃🌼", "✨🌙", "🍊🚫", "🎨🖌️", "🛋️📺", "🐭🐁"];
+    if (index < emojis.length) return emojis[index];
+    return "🌟📚";
+  }
+
+  // инициализация
+  function initGame() {
+    totalQSpan.innerText = totalQuestions;
+    currentQSpan.innerText = "1";
+    scoreSpan.innerText = "0";
+    renderCurrentQuestion();
+  }
+  initGame();
+</script>
+</body>
+</html>
